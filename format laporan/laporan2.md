@@ -264,9 +264,9 @@ Untuk dataset teks SMS pada studi kasus ini, **NAÏVE BAYES JAUH LEBIH BAIK DAN 
 Matriks korelasi Pearson menunjukkan korelasi terkuat terhadap status spam adalah `kata_spam` ($r = +0{,}629$) dan `angka` ($r = +0{,}615$). Terdapat korelasi sedang antara `kata_spam` dan `angka` ($r = 0{,}396$) yang menjadi pelanggaran ringan asumsi independensi, namun model terbukti tetap tangguh.
 
 ### 7.3 Deteksi Outlier Panjang Pesan (Metode IQR)
-* Kuartil 1 ($Q_1$) = 36 karakter, Kuartil 3 ($Q_3$) = 121 karakter, $IQR = 85$ karakter.
-* Batas Atas IQR: $121 + 1,5(85) = \mathbf{248,5\text{ karakter}}$.
-* **Temuan Unik:** Ditemukan **68 data pencilan ekstrem (> 248 char, maks 910 char)** dan **100% berasal dari pesan Ham (Normal)**. Pesan spam tidak pernah berstatus outlier panjang karena sengaja dibuat ringkas untuk menghemat 1 kuota SMS standar.
+* Analisis IQR dilakukan pada distribusi panjang karakter pesan Ham: Kuartil 1 ($Q_1$) = 33 karakter, Kuartil 3 ($Q_3$) = 92 karakter, $IQR = 59$ karakter.
+* Batas Atas IQR Ham: $92 + 1{,}5(59) = \mathbf{180{,}5\text{ karakter}}$.
+* **Temuan Unik:** Ditemukan **141 pesan Ham (> 180 karakter, maks 910 karakter)** berstatus outlier ekstrem (seluruh outlier terpanjang berasal dari pesan Ham). Pesan spam cenderung dibuat ringkas di kisaran kuota 1 SMS standar (~140–160 karakter).
 
 ---
 
@@ -279,11 +279,11 @@ Sebagai bukti keunggulan Naïve Bayes pada Soal 5, diterapkan model **Multinomia
 | Parameter Evaluasi | Model Lama (4 Aturan Manual) | Model Baru (Multinomial NB + TF-IDF) | Dampak Peningkatan |
 |---|---|---|---|
 | **Fitur yang Digunakan** | 4 aturan biner buatan tangan | **3.000 fitur kata (TF-IDF)** | Mampu membaca variasi kata baru |
-| **Akurasi Data Uji** | 95,52% | **97,31%** | **Naik +1,79%** |
-| **Nilai RMSE** | 0,2118 | **0,1640** | **Tingkat error terpangkas drastis** |
-| **Daya Tangkap Spam (Recall)**| 74,68% (118 spam) | **81,21% (121 spam)** | Spam terlewat berkurang banyak |
-| **Salah Tuduh Ham (False Alarm)**| 10 pesan | **Hanya 2 pesan** | Pesan normal jauh lebih aman |
-| **Macro F1-Score** | 88,50% | **93,72%** | Model sangat presisi dan seimbang |
+| **Akurasi Data Uji** | 95,52% | **97,04%** | **Naik +1,52%** |
+| **Nilai RMSE** | 0,2118 | **0,1720** | **Tingkat error terpangkas signifikan** |
+| **Daya Tangkap Spam (Recall)**| 74,68% (118/158 spam) | **79,75% (126/158 spam)** | Spam terlewat turun dari 40 ke 32 pesan |
+| **Salah Tuduh Ham (False Alarm)**| 10 pesan | **Hanya 1 pesan** | Pesan normal jauh lebih aman |
+| **Macro F1-Score** | 89,97% | **93,36%** | Model sangat presisi dan seimbang |
 
 ---
 
@@ -293,4 +293,15 @@ Sebagai bukti keunggulan Naïve Bayes pada Soal 5, diterapkan model **Multinomia
 2. **Skalabilitas Data Terpenuhi:** Dataset berhasil ditingkatkan dari 20 baris lokal menjadi **5.572 baris data riil** via Kaggle API.
 3. **Perhitungan Manual 100% Selaras:** Perhitungan manual 20 data menghasilkan Prior (0,6 & 0,4) dan Akurasi 90,00% yang identik dengan program.
 4. **Perbandingan dengan Decision Tree:** Pada 20 data maupun data besar 1.115 sampel, Naïve Bayes dan Decision Tree menghasilkan performa identik karena keterbatasan 4 fitur biner.
-5. **Jawaban Soal 5 Terbukti:** Naïve Bayes terbukti lebih baik untuk teks, diperkuat dengan implementasi **Multinomial Naïve Bayes + TF-IDF** yang berhasil mendongkrak akurasi hingga **97,31%** dan menurunkan RMSE ke **0,1640**.
+5. **Jawaban Soal 5 Terbukti:** Naïve Bayes terbukti lebih baik untuk teks, diperkuat dengan implementasi **Multinomial Naïve Bayes + TF-IDF** yang berhasil mendongkrak akurasi hingga **97,04%** dan menurunkan RMSE ke **0,1720**.
+
+---
+
+## Lampiran Visualisasi
+
+### Lampiran 2.1 — Visualisasi Diagnostik, Korelasi Fitur, Outlier & Confusion Matrix (4 Panel)
+![Visualisasi Diagnostik Naive Bayes](../laporan/visualisasi/p2_01_diagnostik_naive_bayes.png)
+
+### Lampiran 2.2 — Komparasi Model Lama vs Multinomial Naïve Bayes + TF-IDF (4 Panel)
+![Perbandingan Model Lama vs Multinomial NB + TF-IDF](../laporan/visualisasi/p2_02_perbandingan_mnb_tfidf.png)
+

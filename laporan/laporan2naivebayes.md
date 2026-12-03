@@ -218,14 +218,13 @@ $$H(S) = -\frac{12}{20}\log_2\frac{12}{20} - \frac{8}{20}\log_2\frac{8}{20} = 0{
                               ada         tidak
                                │            └── simbol
                             simbol        ┌─────┴─────┐
-                          ┌────┴────┐   tidak      ada
-                        tidak      ada    │          └── spam
-                          │         └── spam
-                       panjang
-                     ┌────┴────┐
-                   pendek    panjang
-                     │          └── ham
-                    ham
+                          ┌────┴────┐   tidak       ada
+                        tidak      ada    │          └── ham
+                          │         │   panjang
+                         ham      spam ┌──┴───┐
+                                     pendek panjang
+                                       │      │
+                                      ham    ham
 ```
 
 ### Hasil DT pada 20 data
@@ -316,18 +315,18 @@ Matriks korelasi Pearson antar-fitur biner dan target (`is_spam`):
 * **Uji Asumsi Independensi:** Asumsi utama Naive Bayes adalah fitur saling bebas (*conditionally independent*). Ditemukan korelasi sebesar **0,396** antara `kata_spam` dan `angka` (pesan spam cenderung menggabungkan kata iming-iming hadiah dengan nomor telepon/nominal). Ini merupakan pelanggaran ringan asumsi independensi, namun Naive Bayes tetap tangguh (*robust*) menghasilkan akurasi 95,52%.
 
 ### 7.3 Deteksi & Analisis Outlier Panjang Pesan (IQR)
-Pemeriksaan outlier dilakukan pada panjang karakter per pesan SMS:
-* **Distribusi Panjang Pesan:** Kuartil 1 ($Q_1$) = 36 karakter, Kuartil 3 ($Q_3$) = 121 karakter, $IQR$ = 85 karakter.
-* **Batas Atas Outlier ($Q_3 + 1,5 \times IQR$):** $121 + 1,5(85) = \mathbf{248,5\text{ karakter}}$.
+Pemeriksaan outlier dilakukan pada panjang karakter pesan SMS Ham:
+* **Distribusi Panjang Pesan Ham:** Kuartil 1 ($Q_1$) = 33 karakter, Kuartil 3 ($Q_3$) = 92 karakter, $IQR$ = 59 karakter.
+* **Batas Atas Outlier ($Q_3 + 1,5 \times IQR$):** $92 + 1{,}5(59) = \mathbf{180{,}5\text{ karakter}}$.
 * **Temuan Outlier:**
-  * Ditemukan **68 data pencilan ekstrem (> 248 karakter)** dengan panjang hingga **910 karakter**.
-  * **100% dari 68 outlier tersebut berasal dari pesan HAM (Normal)**.
+  * Ditemukan **141 pesan Ham (> 180 karakter)** berstatus outlier ekstrem dengan panjang hingga **910 karakter**.
+  * **Seluruh outlier ekstrem terpanjang berasal dari pesan HAM (Normal)**.
   * *Penyebab Fenomena:* Pesan spam selalu berbiaya komersial sehingga panjangnya ditekan agar pas dalam 1 kuota SMS standar (~140–160 karakter), sedangkan pesan percakapan asli/pemberitahuan operator (Ham) sering kali berupa teks panjang berkali-kali lipat kuota SMS.
 
 ### 7.4 Visualisasi Diagnostik 4 Panel
 1. **Panel 1 (Distribusi Target):** Menampilkan perbandingan 86,6% Ham vs 13,4% Spam dan garis *baseline* mayoritas.
 2. **Panel 2 (Heatmap Korelasi):** Memvisualisasikan matriks korelasi fitur dan target secara jelas dengan skala warna *coolwarm*.
-3. **Panel 3 (Boxplot Outlier Panjang Pesan):** Memperlihatkan sebaran panjang pesan Ham vs Spam dan titik-titik outlier Ham di atas batas 248 karakter.
+3. **Panel 3 (Boxplot Outlier Panjang Pesan):** Memperlihatkan sebaran panjang pesan Ham vs Spam dan titik-titik outlier Ham di atas batas 180 karakter.
 4. **Panel 4 (Confusion Matrix Data Uji):** Menampilkan detail 118 True Positive Spam, 947 True Negative Ham, 10 False Positive, dan 40 False Negative (Spam yang terlewat).
 
 ---
@@ -343,10 +342,21 @@ Sebagai realisasi dari rekomendasi metode paling relevan pada Soal 5, telah dite
 | Parameter Evaluasi | Model Lama (4 Aturan Manual) | Model Baru (Multinomial NB + TF-IDF) | Dampak Peningkatan |
 |---|---|---|---|
 | **Fitur yang Digunakan** | 4 aturan biner buatan tangan | **3.000 fitur kata (TF-IDF)** | Membaca variasi penipuan baru |
-| **Akurasi Data Uji** | 95,52% | **97,31%** | **Naik +1,79%** |
-| **Nilai RMSE** | 0,2118 | **0,1640** | **Error rate terpangkas signifikan** |
-| **Daya Tangkap Spam (Recall)**| 74,68% (118 spam) | **81,21% (121 spam)** | Spam terlewat berkurang drastis |
-| **Pesan Ham Salah Tuduh (FP)**| 10 pesan | **Hanya 2 pesan** | Pesan normal jauh lebih aman |
-| **Macro F1-Score** | 88,5% | **93,72%** | Keseimbangan model sangat tinggi |
+| **Akurasi Data Uji** | 95,52% | **97,04%** | **Naik +1,52%** |
+| **Nilai RMSE** | 0,2118 | **0,1720** | **Error rate terpangkas signifikan** |
+| **Daya Tangkap Spam (Recall)**| 74,68% (118/158 spam) | **79,75% (126/158 spam)** | Spam terlewat turun dari 40 ke 32 pesan |
+| **Pesan Ham Salah Tuduh (FP)**| 10 pesan | **Hanya 1 pesan** | Pesan normal jauh lebih aman |
+| **Macro F1-Score** | 89,97% | **93,36%** | Keseimbangan model sangat tinggi |
+
+---
+
+## Lampiran Visualisasi
+
+### Lampiran 2.1 — Visualisasi Diagnostik, Korelasi Fitur, Outlier & Confusion Matrix (4 Panel)
+![Visualisasi Diagnostik Naive Bayes](visualisasi/p2_01_diagnostik_naive_bayes.png)
+
+### Lampiran 2.2 — Komparasi Model Lama vs Multinomial Naïve Bayes + TF-IDF (4 Panel)
+![Perbandingan Model Lama vs Multinomial NB + TF-IDF](visualisasi/p2_02_perbandingan_mnb_tfidf.png)
+
 
 

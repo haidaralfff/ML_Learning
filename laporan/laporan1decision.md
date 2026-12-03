@@ -96,18 +96,18 @@ Untuk membuktikan secara visual akar permasalahan dari model Decision Tree pada 
    - Garis horizontal putus-putus memperlihatkan batas **Baseline Akurasi (81,2%)**. Ini membuktikan secara visual bahwa akurasi 82% yang dicapai model bukanlah prestasi spektakuler, melainkan akibat dari model yang terbias menebak kelas mayoritas.
 
 2. **Panel 2: Peringkat Information Gain Fitur**
-   - Menggambarkan seberapa besar informasi yang disumbangkan oleh masing-masing fitur:
-     - `category` memiliki Information Gain tertinggi (~0,027 bit) sehingga konsisten terpilih sebagai simpul akar (*root node*).
-     - `channel_name`, `Tenure Bucket`, dan `Agent Shift` memiliki gain sangat rendah (< 0,005 bit). Ini menjelaskan mengapa pohon sulit memecah kelas secara murni tanpa menghafal kombinasi langka.
+   - Menggambarkan seberapa besar informasi yang disumbangkan oleh masing-masing fitur pada data latih (8.000 sampel):
+     - `category` memiliki Information Gain tertinggi (**0,0089 bit**) sehingga konsisten terpilih sebagai simpul akar (*root node*).
+     - `Tenure Bucket` (**0,0055 bit**), `Agent Shift` (**0,0029 bit**), dan `channel_name` (**0,0011 bit**) memiliki gain rendah (< 0,006 bit). Ini menjelaskan mengapa pohon sulit memecah kelas secara murni tanpa menghafal kombinasi langka.
 
 3. **Panel 3: Heatmap Confusion Matrix pada Data Uji**
    - Memperlihatkan bahwa dari 2.000 data uji:
-     - Kelas Puas (1) mayoritas tertebak dengan benar (>1.600 sampel).
-     - Kelas Tidak Puas (0) sebagian besar gagal dideteksi dan salah ditebak sebagai Puas karena pohon terlalu terdominasi oleh kelas mayoritas.
+     - Kelas Puas (1) mayoritas tertebak dengan benar (1.637 sampel).
+     - Kelas Tidak Puas (0) sebagian besar gagal dideteksi (hanya 4 benar, 347 salah ditebak sebagai Puas) karena pohon terlalu terdominasi oleh kelas mayoritas.
 
 4. **Panel 4: Kurva Kompleksitas Daun vs Akurasi Uji (*Bukti Kuat Overfitting*)**
-   - Menguji pertumbuhan pohon dari `max_depth = 1` (3 daun), `depth = 2` (11 daun), `depth = 3` (33 daun), `depth = 4` (88 daun) hingga **Pohon Penuh / Unpruned (330–352 daun)**.
-   - **Temuan Kunci:** Akurasi data uji tetap mendatar pada kisaran **81,5% – 82,0%**.
+   - Menguji pertumbuhan pohon dari `max_depth = 1` hingga **Pohon Penuh / Unpruned (352 daun)**.
+   - **Temuan Kunci:** Akurasi data uji tetap mendatar pada kisaran **81,5% – 82,05%**.
    - **Kesimpulan Overfitting:** Menumbuhkan pohon hingga 352 daun sama sekali tidak meningkatkan performa generalisasi data uji. Ratusan daun tersebut murni menghafal data pencilan (*noise*). Oleh karena itu, penerapan **Pre-Pruning (`max_depth = 3` atau `4`)** adalah solusi yang paling tepat untuk memangkas kompleksitas tanpa mengorbankan akurasi.
 
 ### 2.1 Deteksi & Analisis Outlier Data
@@ -124,7 +124,7 @@ Pemeriksaan data pencilan (*outlier*) dilakukan menggunakan metode statistik **I
    - Kategori-kategori ini menyebabkan algoritma ID3 membuat cabang-cabang kerdil yang memicu pembengkakan daun (*overfitting*).
 
 3. **Outlier Fitur Numerik (`Item_price`):**
-   - Median harga barang adalah Rp 1.016 dengan batas atas IQR Rp 11.103. Terdapat 96 sampel pencilan ekstrem dengan harga melonjak hingga Rp 108.490.
+   - Dari 1.600 sampel yang memiliki nilai `Item_price`, median harga barang adalah Rp 999 ($Q_1 = \text{Rp } 437$, $Q_3 = \text{Rp } 4.476,5$) dengan batas atas IQR **Rp 10.536**. Terdapat **304 sampel (19,00%)** pencilan ekstrem dengan harga melonjak hingga **Rp 134.999**.
 
 ---
 
@@ -146,21 +146,21 @@ Soal 3 dikerjakan **secara manual di laporan ini** (tanpa cell program terpisah)
 | # | channel | category | tenure | shift | Puas |
 |---|---|---|---|---|---|
 | 1 | Outcall | Product Queries | On Job Training | Morning | 1 |
-| 2 | Outcall | Product Queries | 61-90 | Morning | 1 |
+| 2 | Outcall | Product Queries | >90 | Morning | 1 |
 | 3 | Inbound | Order Related | On Job Training | Evening | 1 |
-| 4 | Inbound | Returns | 61-90 | Evening | 1 |
+| 4 | Inbound | Returns | >90 | Evening | 1 |
 | 5 | Inbound | Cancellation | 0-30 | Morning | 1 |
 | 6 | Email | Returns | 0-30 | Morning | 1 |
-| 7 | Outcall | Product Queries | 61-90 | Morning | 1 |
+| 7 | Outcall | Product Queries | >90 | Morning | 1 |
 | 8 | Inbound | Returns | On Job Training | Evening | 1 |
-| 9 | Inbound | Returns | 61-90 | Split | 1 |
+| 9 | Inbound | Returns | >90 | Split | 1 |
 | 10 | Inbound | Shopzilla Related | 31-60 | Evening | 1 |
 | 11 | Outcall | Returns | 0-30 | Evening | 1 |
-| 12 | Inbound | Order Related | 61-90 | Split | **0** |
+| 12 | Inbound | Order Related | >90 | Split | **0** |
 | 13 | Inbound | Shopzilla Related | On Job Training | Morning | 1 |
-| 14 | Inbound | Shopzilla Related | 61-90 | Morning | 1 |
+| 14 | Inbound | Shopzilla Related | >90 | Morning | 1 |
 | 15 | Inbound | Returns | 0-30 | Morning | 1 |
-| 16 | Inbound | Returns | 61-90 | Afternoon | 1 |
+| 16 | Inbound | Returns | >90 | Afternoon | 1 |
 | 17 | Inbound | Returns | 0-30 | Morning | 1 |
 | 18 | Inbound | Order Related | On Job Training | Morning | **0** |
 | 19 | Inbound | Cancellation | 31-60 | Evening | 1 |
@@ -213,7 +213,7 @@ $$\text{gain} = 0,4690 - 0,3345 = \mathbf{0,1345}$$
 |---|---|---|---|
 | 0-30 (1) | 5 | 1×5 | 0 |
 | 31-60 (2) | 3 | 1×3 | 0 |
-| 61-90 (4) | 7 | 1×6, 0×1 | 0,5917 |
+| >90 (4) | 7 | 1×6, 0×1 | 0,5917 |
 | On Job Training (5) | 5 | 1×4, 0×1 | 0,7219 |
 
 $H(S_4) = -\frac{6}{7}\log_2\frac{6}{7} - \frac{1}{7}\log_2\frac{1}{7} = 0{,}5917$
@@ -300,4 +300,18 @@ Solusi perbaikan telah diterapkan langsung pada notebook melalui 4 tahapan:
 | **Deteksi Komplain (Recall 0)** | 2,39% (9 dari 376 sampel) | **44,95% (169 dari 376 sampel)** | **Meningkat hampir 19x lipat!** |
 | **Macro F1-Score** | 46,88% | **52,40%** | Prediksi jauh lebih seimbang |
 | **Karakter Model** | Menghafal & bias kelas 1 | **Objektif mendeteksi tiket komplain** | Relevan untuk kebutuhan bisnis CS |
+
+---
+
+## Lampiran Visualisasi
+
+### Lampiran 1.1 — Visualisasi Diagnostik Model Decision Tree (4 Panel)
+![Visualisasi Diagnostik Model Decision Tree](visualisasi/p1_01_diagnostik_decision_tree.png)
+
+### Lampiran 1.2 — Analisis & Deteksi Outlier Data (3 Panel)
+![Deteksi Outlier Dataset Decision Tree](visualisasi/p1_02_deteksi_outlier_dt.png)
+
+### Lampiran 1.3 — Komparasi Perbaikan Model Decision Tree (Unpruned vs Balanced + Pruned)
+![Perbaikan Model Decision Tree](visualisasi/p1_03_perbaikan_model_dt.png)
+
 

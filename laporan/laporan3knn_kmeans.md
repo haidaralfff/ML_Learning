@@ -209,16 +209,64 @@ Berikut adalah simulasi perhitungan manual langkah demi langkah menggunakan 20 b
 | **P19** | 80.88 | 16.0 | 8.8 | 5.6 |
 | **P20** | 108.52 | 24.0 | 16.0 | 1.2 |
 
-*Catatan: Nilai min dan max fitur untuk normalisasi: $x_1 \in [60{,}24, 339{,}68]$, $x_2 \in [1, 29]$, $x_3 \in [1, 20]$, $x_4 \in [0, 10]$.*
+*Catatan: Nilai minimum dan maksimum masing-masing fitur dari 892 data bersih yang dipakai untuk normalisasi Min-Max: $x_1 \in [60{,}24;\; 339{,}68]$, $x_2 \in [1{,}0;\; 95{,}0]$, $x_3 \in [1{,}0;\; 22{,}8]$, $x_4 \in [0{,}1;\; 10{,}0]$.*
 
-### 4.2 Inisialisasi Centroid & Konvergensi pada 20 Data
-- Centroid awal diambil dari data pertama (**P01**) dan data terakhir (**P20**).
-- K-Means pada 20 data mencapai titik **konvergen stabil**:
-  - **Klaster 1 ($C_1$):** 16 data (P01, P02, P03, P07, P08, P09, P10, P11, P12, P13, P14, P16, P17, P18, P19, P20).
-  - **Klaster 2 ($C_2$):** 4 data (P04, P05, P06, P15) — profil aktivitas penelusuran halaman web tinggi (`Pages_Per_Session` > 13).
-- **Centroid Akhir Konvergen:**
-  - $\mathbf{c}_1 = [0{,}1924;\; 0{,}1017;\; 0{,}2643;\; 0{,}2551]$
-  - $\mathbf{c}_2 = [0{,}2473;\; 0{,}1941;\; 0{,}6732;\; 0{,}1692]$
+### 4.2 Perhitungan Manual Langkah demi Langkah (20 Data)
+
+#### Langkah 1: Normalisasi Min-Max & Inisialisasi Centroid Awal
+Centroid awal dipilih dari data pertama (**P01**) sebagai $\mathbf{c}_1^{(0)}$ dan data terakhir (**P20**) sebagai $\mathbf{c}_2^{(0)}$ setelah dinormalisasi dengan $x_{\text{norm}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$:
+
+- **P01** $[94{,}72;\; 9{,}0;\; 6{,}0;\; 2{,}9] \rightarrow \mathbf{c}_1^{(0)}$:
+  - $x_{1,\text{norm}} = \frac{94{,}72 - 60{,}24}{339{,}68 - 60{,}24} = 0{,}1234$
+  - $x_{2,\text{norm}} = \frac{9{,}0 - 1{,}0}{95{,}0 - 1{,}0} = 0{,}0851$
+  - $x_{3,\text{norm}} = \frac{6{,}0 - 1{,}0}{22{,}8 - 1{,}0} = 0{,}2294$
+  - $x_{4,\text{norm}} = \frac{2{,}9 - 0{,}1}{10{,}0 - 0{,}1} = 0{,}2828$
+  - Diperoleh $\mathbf{c}_1^{(0)} = [0{,}1234;\; 0{,}0851;\; 0{,}2294;\; 0{,}2828]$.
+- **P20** $[108{,}52;\; 24{,}0;\; 16{,}0;\; 1{,}2] \rightarrow \mathbf{c}_2^{(0)}$:
+  - $\mathbf{c}_2^{(0)} = \left[\frac{108{,}52-60{,}24}{279{,}44};\; \frac{24-1}{94};\; \frac{16-1}{21{,}8};\; \frac{1{,}2-0{,}1}{9{,}9}\right] = [0{,}1728;\; 0{,}2447;\; 0{,}6881;\; 0{,}1111]$.
+
+#### Langkah 2: Perhitungan Jarak Euclidean & Penentuan Klaster (Iterasi 1)
+Contoh perhitungan jarak Euclidean pada **P04** $[0{,}3117;\; 0{,}1489;\; 0{,}6330;\; 0{,}2525]$:
+- $d(\text{P04}, \mathbf{c}_1^{(0)}) = \sqrt{(0{,}3117 - 0{,}1234)^2 + (0{,}1489 - 0{,}0851)^2 + (0{,}6330 - 0{,}2294)^2 + (0{,}2525 - 0{,}2828)^2} = \mathbf{0{,}4510}$
+- $d(\text{P04}, \mathbf{c}_2^{(0)}) = \sqrt{(0{,}3117 - 0{,}1728)^2 + (0{,}1489 - 0{,}2447)^2 + (0{,}6330 - 0{,}6881)^2 + (0{,}2525 - 0{,}1111)^2} = \mathbf{0{,}2269}$
+- Karena $0{,}2269 < 0{,}4510$, maka **P04 masuk Klaster C2**.
+
+Ringkasan jarak seluruh 20 data pada **Iterasi 1**:
+
+| ID | Vektor Ternormalisasi $[x_1, x_2, x_3, x_4]$ | $d(\mathbf{x}, \mathbf{c}_1^{(0)})$ | $d(\mathbf{x}, \mathbf{c}_2^{(0)})$ | Klaster |
+|:---:|:---:|:---:|:---:|:---:|
+| **P01** | `[0.1234, 0.0851, 0.2294, 0.2828]` | **0.0000** | 0.5175 | **C1** |
+| **P02** | `[0.0795, 0.1968, 0.4266, 0.1515]` | **0.2656** | 0.2846 | **C1** |
+| **P03** | `[0.3768, 0.0862, 0.0275, 0.2828]` | **0.3239** | 0.7298 | **C1** |
+| **P04** | `[0.3117, 0.1489, 0.6330, 0.2525]` | 0.4510 | **0.2269** | **C2** |
+| **P05** | `[0.4678, 0.1170, 0.2706, 0.3434]` | **0.3536** | 0.5758 | **C1** |
+| **P06** | `[0.3913, 0.2021, 0.5917, 0.1818]` | 0.4764 | **0.2527** | **C2** |
+| **P07** | `[0.3641, 0.1277, 0.3349, 0.1515]` | **0.2968** | 0.4203 | **C1** |
+| **P08** | `[0.0628, 0.0532, 0.2936, 0.1212]` | **0.1869** | 0.4522 | **C1** |
+| **P09** | `[0.1099, 0.0851, 0.2018, 0.3535]` | **0.0771** | 0.5697 | **C1** |
+| **P10** | `[0.2067, 0.0426, 0.0872, 0.0808]` | **0.2642** | 0.6356 | **C1** |
+| **P11** | `[0.0667, 0.0426, 0.2110, 0.0505]` | **0.2436** | 0.5323 | **C1** |
+| **P12** | `[0.2281, 0.0957, 0.2752, 0.7071]` | **0.4395** | 0.7422 | **C1** |
+| **P13** | `[0.1694, 0.1064, 0.3624, 0.3030]` | **0.1438** | 0.4025 | **C1** |
+| **P14** | `[0.2246, 0.1489, 0.4266, 0.3636]` | **0.2444** | 0.3795 | **C1** |
+| **P15** | `[0.1134, 0.1809, 0.7798, 0.1313]` | 0.5790 | **0.1282** | **C2** |
+| **P16** | `[0.2009, 0.0319, 0.1239, 0.0808]` | **0.2465** | 0.6044 | **C1** |
+| **P17** | `[0.1701, 0.1415, 0.1972, 0.0606]` | **0.2362** | 0.5041 | **C1** |
+| **P18** | `[0.1534, 0.1064, 0.4037, 0.1919]` | **0.2000** | 0.3270 | **C1** |
+| **P19** | `[0.0739, 0.1596, 0.3578, 0.5556]` | **0.3144** | 0.5689 | **C1** |
+| **P20** | `[0.1728, 0.2447, 0.6881, 0.1111]` | 0.5175 | **0.0000** | **C2** |
+
+#### Langkah 3: Pembaruan Centroid (Rata-Rata Anggota Klaster) & Konvergensi
+- **Klaster 1 ($C_1$, 16 data):** P01, P02, P03, P05, P07, P08, P09, P10, P11, P12, P13, P14, P16, P17, P18, P19.
+  $$\mathbf{c}_1^{(1)} = \frac{1}{16}\sum_{\mathbf{x}\in C_1}\mathbf{x} = \mathbf{[0{,}1924;\; 0{,}1017;\; 0{,}2643;\; 0{,}2551]}$$
+- **Klaster 2 ($C_2$, 4 data):** P04, P06, P15, P20 (semuanya memiliki `Pages_Per_Session` tinggi, 13,9–18,0 halaman/sesi).
+  - $\mathbf{c}_2^{(1)} = \frac{1}{4}\big([0{,}3117;\; 0{,}1489;\; 0{,}6330;\; 0{,}2525] + [0{,}3913;\; 0{,}2021;\; 0{,}5917;\; 0{,}1818] + [0{,}1134;\; 0{,}1809;\; 0{,}7798;\; 0{,}1313] + [0{,}1728;\; 0{,}2447;\; 0{,}6881;\; 0{,}1111]\big)$
+  $$\mathbf{c}_2^{(1)} = \mathbf{[0{,}2473;\; 0{,}1941;\; 0{,}6732;\; 0{,}1692]}$$
+- **Iterasi 2 (Pengecekan Konvergensi):** Saat seluruh 20 data dihitung ulang jaraknya ke $\mathbf{c}_1^{(1)}$ dan $\mathbf{c}_2^{(1)}$, **tidak ada satupun data yang berpindah klaster** sehingga posisi centroid tetap identik dan algoritma dinyatakan **konvergen pada iterasi ke-2**.
+
+### 4.3 Analisis Hasil (Perhitungan Manual vs Program & 20 Data vs 892 Data)
+1. **Kesesuaian 100% dengan Program:** Centroid akhir $\mathbf{c}_1 = [0{,}1924;\; 0{,}1017;\; 0{,}2643;\; 0{,}2551]$, $\mathbf{c}_2 = [0{,}2473;\; 0{,}1941;\; 0{,}6732;\; 0{,}1692]$, jumlah anggota (16 vs 4), serta konvergensi di iterasi ke-2 dari perhitungan manual terbukti **100% identik** dengan output Cell 8 notebook.
+2. **Perbedaan Karakteristik Klaster (20 Data vs 892 Data):** Pada sampel kecil 20 data, K-Means memisahkan pelanggan berdasarkan intensitas penelusuran halaman (`Pages_Per_Session` tinggi pada P04, P06, P15, P20) karena centroid awal `P20` bernilai tinggi di fitur tersebut. Sementara pada skala penuh 892 data, struktur klaster bergeser mengikuti pola dominan populasi yaitu lama keanggotaan (`Membership_Years`: pelanggan baru ~1,92 tahun vs pelanggan senior ~5,63 tahun).
 
 ---
 
@@ -229,7 +277,7 @@ Model K-Nearest Neighbors diimplementasikan murni tanpa bantuan scikit-learn.
 ### Pengujian pada Sampel Data Baru Spesifik:
 Diuji pada sampel data baru $\mathbf{x}_{\text{baru}} = [220{,}0;\; 15{,}0;\; 10{,}0;\; 3{,}0]$:
 1. **Transformasi Skala:** Data baru ditransformasikan ke skala ternormalisasi menggunakan min-max data latih:
-   $$\mathbf{x}_{\text{baru (norm)}} = [0{,}5717;\; 0{,}1556;\; 0{,}4737;\; 0{,}3000]$$
+   $$\mathbf{x}_{\text{baru (norm)}} = \left[\frac{220{,}0 - 60{,}24}{339{,}68 - 60{,}24};\; \frac{15{,}0 - 1{,}0}{95{,}0 - 1{,}0};\; \frac{10{,}0 - 1{,}0}{22{,}8 - 1{,}0};\; \frac{3{,}0 - 0{,}1}{10{,}0 - 0{,}1}\right] = [0{,}5717;\; 0{,}1489;\; 0{,}4128;\; 0{,}2929]$$
 2. **Perhitungan Jarak ke 713 Data Latih:** Tiga tetangga terdekat yang ditemukan adalah:
    - **Tetangga 1:** Jarak $= \mathbf{0{,}0910}$ $\rightarrow$ Klaster **C2**
    - **Tetangga 2:** Jarak $= \mathbf{0{,}1045}$ $\rightarrow$ Klaster **C1**
@@ -289,3 +337,17 @@ Jawabannya bergantung pada konteks dan kebutuhan implementasi:
 3. **Pengujian K-NN yang Realistis:** Model K-NN ($K=3$) mencapai akurasi **97,21%** dan RMSE **0,1671** pada 179 data uji, membuktikan generalisasi yang kuat pada data yang belum pernah dilihat (*unseen data*).
 4. **Verifikasi Manual 100% Cocok:** Simulasi 20 data pertama terbukti selaras antara perhitungan manual dan eksekusi notebook.
 5. **Visualisasi Komprehensif:** Tiga panel plot klastering, plot 20 data berlabel, dan visualisasi tetangga K-NN berhasil memvisualisasikan seluruh proses pengelompokan secara jelas dan informatif.
+
+---
+
+## Lampiran Visualisasi
+
+### Lampiran 3.1 — Visualisasi Pengelompokan K-Means Seluruh Data (3 Panel)
+![Visualisasi K-Means Seluruh Data](visualisasi/p3_01_kmeans_seluruh_data.png)
+
+### Lampiran 3.2 — Visualisasi Pengelompokan K-Means pada 20 Data Pertama (Soal 3)
+![Visualisasi K-Means 20 Data Pertama](visualisasi/p3_02_kmeans_20_data.png)
+
+### Lampiran 3.3 — Pengujian Data Baru: K-NN (3 Tetangga Terdekat) vs Centroid (Soal 4 & 5)
+![Visualisasi Data Baru K-NN vs Centroid](visualisasi/p3_03_knn_vs_centroid.png)
+
